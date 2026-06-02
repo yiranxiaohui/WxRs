@@ -47,6 +47,40 @@ pub fn parse(xml: &str) -> Result<IncomingMessage, quick_xml::DeError> {
     quick_xml::de::from_str(xml)
 }
 
+/// Encrypted envelope sent by WeChat in safe / compat mode.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct EncryptedEnvelope {
+    #[serde(default)]
+    pub to_user_name: Option<String>,
+    pub encrypt: String,
+}
+
+pub fn parse_encrypted(xml: &str) -> Result<EncryptedEnvelope, quick_xml::DeError> {
+    quick_xml::de::from_str(xml)
+}
+
+/// Build the outer encrypted reply XML wrapping an already-encrypted payload.
+pub fn build_encrypted_envelope(
+    encrypt_b64: &str,
+    msg_signature: &str,
+    timestamp: &str,
+    nonce: &str,
+) -> String {
+    format!(
+        "<xml>\
+<Encrypt><![CDATA[{enc}]]></Encrypt>\
+<MsgSignature><![CDATA[{sig}]]></MsgSignature>\
+<TimeStamp>{ts}</TimeStamp>\
+<Nonce><![CDATA[{nonce}]]></Nonce>\
+</xml>",
+        enc = encrypt_b64,
+        sig = msg_signature,
+        ts = timestamp,
+        nonce = nonce,
+    )
+}
+
 pub fn build_text_reply(to_user: &str, from_user: &str, content: &str) -> String {
     let create_time = chrono::Utc::now().timestamp();
     let safe_content = content.replace("]]>", "]]&gt;");

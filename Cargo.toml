@@ -36,4 +36,9 @@ sha1 = "0.10"
 hex = "0.4"
 quick-xml = { version = "0.36", features = ["serialize"] }
 
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+base64 = "0.22"
+rand = "0.8"
+
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
