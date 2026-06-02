@@ -1,0 +1,22 @@
+.git
+.github
+.gitignore
+target
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.env
+.env.example
+.DS_Store
+
+# frontend artifacts (rebuilt in the image)
+web/node_modules
+web/dist
+web/.vite
+web/*.tsbuildinfo
+web/vite.config.js
+web/vite.config.d.ts
+
+# host-side test/mock helpers
+/tmp
