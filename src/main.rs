@@ -19,7 +19,11 @@ async fn main() -> anyhow::Result<()> {
     db::run_migrations(&db).await?;
 
     let tokens = TokenManager::new(db.clone(), config.wechat_api_base.clone());
-    let state = AppState { db, tokens };
+    let state = AppState {
+        db,
+        tokens,
+        wechat_api_base: config.wechat_api_base.clone(),
+    };
     let app = routes::router(state);
 
     let addr: SocketAddr = config.bind_addr.parse().context("invalid BIND_ADDR")?;

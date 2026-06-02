@@ -14,4 +14,5 @@ pub mod wechat;
 pub struct AppState {
     pub db: DatabaseConnection,
     pub tokens: Arc<wechat::token::TokenManager>,
+    pub wechat_api_base: String,
 }

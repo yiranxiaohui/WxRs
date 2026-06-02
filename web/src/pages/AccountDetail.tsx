@@ -45,12 +45,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   api,
   type Account,
   type UpdateAccountPayload,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/utils";
+import { MenuTab } from "./account-detail/MenuTab";
+import { MaterialTab } from "./account-detail/MaterialTab";
+import { KfTab } from "./account-detail/KfTab";
 
 export function AccountDetail() {
   const params = useParams<{ id: string }>();
@@ -178,6 +182,15 @@ export function AccountDetail() {
         </div>
       </div>
 
+      <Tabs defaultValue="overview">
+        <TabsList>
+          <TabsTrigger value="overview">概览</TabsTrigger>
+          <TabsTrigger value="menu">自定义菜单</TabsTrigger>
+          <TabsTrigger value="material">素材</TabsTrigger>
+          <TabsTrigger value="kf">客服消息</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="mt-6 space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -331,6 +344,18 @@ export function AccountDetail() {
           </Table>
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="menu" className="mt-6">
+          <MenuTab account={acc} />
+        </TabsContent>
+        <TabsContent value="material" className="mt-6">
+          <MaterialTab account={acc} />
+        </TabsContent>
+        <TabsContent value="kf" className="mt-6">
+          <KfTab account={acc} />
+        </TabsContent>
+      </Tabs>
 
       <EditAccountDialog
         account={acc}

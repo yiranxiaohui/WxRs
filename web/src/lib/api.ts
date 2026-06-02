@@ -102,6 +102,37 @@ export const api = {
       ),
     tokenStatus: (id: number) =>
       request<AccessTokenStatus>(`/api/accounts/${id}/access_token/status`),
+
+    menuGet: (id: number) => request<unknown>(`/api/accounts/${id}/menu`),
+    menuCreate: (id: number, menu: unknown) =>
+      request<unknown>(`/api/accounts/${id}/menu`, {
+        method: "PUT",
+        body: JSON.stringify(menu),
+      }),
+    menuDelete: (id: number) =>
+      request<unknown>(`/api/accounts/${id}/menu`, { method: "DELETE" }),
+
+    materialCount: (id: number) =>
+      request<unknown>(`/api/accounts/${id}/material/count`),
+    materialList: (
+      id: number,
+      params: { type?: "image" | "video" | "voice" | "news"; offset?: number; count?: number },
+    ) => {
+      const q = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) q.set(k, String(v));
+      });
+      const qs = q.toString();
+      return request<unknown>(
+        `/api/accounts/${id}/material${qs ? `?${qs}` : ""}`,
+      );
+    },
+
+    kfSend: (id: number, payload: unknown) =>
+      request<unknown>(`/api/accounts/${id}/kf/send`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
   },
 
   messages: {

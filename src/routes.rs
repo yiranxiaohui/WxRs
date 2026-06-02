@@ -37,7 +37,26 @@ pub fn router(state: AppState) -> Router {
             post(handlers::account::access_token_refresh),
         )
         .route("/messages", get(handlers::message::list))
-        .route("/stats", get(handlers::stats::overview));
+        .route("/stats", get(handlers::stats::overview))
+        // WeChat API proxies (per-account)
+        .route(
+            "/accounts/:id/menu",
+            get(handlers::wechat_api::menu_get)
+                .put(handlers::wechat_api::menu_create)
+                .delete(handlers::wechat_api::menu_delete),
+        )
+        .route(
+            "/accounts/:id/material/count",
+            get(handlers::wechat_api::material_count),
+        )
+        .route(
+            "/accounts/:id/material",
+            get(handlers::wechat_api::material_list),
+        )
+        .route(
+            "/accounts/:id/kf/send",
+            post(handlers::wechat_api::kf_send),
+        );
 
     let wechat_routes = Router::new().route(
         "/:appid",
