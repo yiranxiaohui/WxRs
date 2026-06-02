@@ -1,4 +1,6 @@
 pub mod account;
+pub mod message;
+pub mod stats;
 
 use axum::Json;
 use serde_json::{json, Value};

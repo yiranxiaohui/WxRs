@@ -3,7 +3,7 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use sea_orm::{ActiveModelTrait, EntityTrait, Set};
+use sea_orm::{ActiveModelTrait, EntityTrait, ModelTrait, Set};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -54,6 +54,53 @@ pub async fn get_by_id(
         .await?
         .ok_or(AppError::NotFound)?;
     Ok(Json(row))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct UpdateAccount {
+    pub name: Option<String>,
+    pub app_secret: Option<String>,
+    pub token: Option<String>,
+    pub encoding_aes_key: Option<Option<String>>,
+}
+
+pub async fn update(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Json(payload): Json<UpdateAccount>,
+) -> AppResult<Json<account::Model>> {
+    let row = account::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    let mut am: account::ActiveModel = row.into();
+    if let Some(v) = payload.name {
+        am.name = Set(v);
+    }
+    if let Some(v) = payload.app_secret {
+        am.app_secret = Set(v);
+    }
+    if let Some(v) = payload.token {
+        am.token = Set(v);
+    }
+    if let Some(v) = payload.encoding_aes_key {
+        am.encoding_aes_key = Set(v);
+    }
+    am.updated_at = Set(chrono::Utc::now().naive_utc());
+    let model = am.update(&state.db).await?;
+    Ok(Json(model))
+}
+
+pub async fn delete(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> AppResult<StatusCode> {
+    let row = account::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    row.delete(&state.db).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Debug, Serialize)]

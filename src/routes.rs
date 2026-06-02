@@ -1,30 +1,58 @@
+use std::path::PathBuf;
+
 use axum::{
     routing::{get, post},
     Router,
 };
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use tower_http::{
+    cors::CorsLayer,
+    services::{ServeDir, ServeFile},
+    trace::TraceLayer,
+};
 
 use crate::{handlers, wechat, AppState};
 
 pub fn router(state: AppState) -> Router {
     let api = Router::new()
-        .route("/accounts", post(handlers::account::create).get(handlers::account::list))
-        .route("/accounts/:id", get(handlers::account::get_by_id))
-        .route("/accounts/:id/access_token", get(handlers::account::access_token))
+        .route(
+            "/accounts",
+            post(handlers::account::create).get(handlers::account::list),
+        )
+        .route(
+            "/accounts/:id",
+            get(handlers::account::get_by_id)
+                .put(handlers::account::update)
+                .delete(handlers::account::delete),
+        )
+        .route(
+            "/accounts/:id/access_token",
+            get(handlers::account::access_token),
+        )
         .route(
             "/accounts/:id/access_token/refresh",
             post(handlers::account::access_token_refresh),
-        );
+        )
+        .route("/messages", get(handlers::message::list))
+        .route("/stats", get(handlers::stats::overview));
 
     let wechat_routes = Router::new().route(
         "/:appid",
         get(wechat::handler::verify).post(wechat::handler::receive),
     );
 
-    Router::new()
+    let mut router = Router::new()
         .route("/health", get(handlers::health))
         .nest("/api", api)
-        .nest("/wechat", wechat_routes)
+        .nest("/wechat", wechat_routes);
+
+    let dist = PathBuf::from("web/dist");
+    if dist.is_dir() {
+        let serve =
+            ServeDir::new(&dist).fallback(ServeFile::new(dist.join("index.html")));
+        router = router.fallback_service(serve);
+    }
+
+    router
         .with_state(state)
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
