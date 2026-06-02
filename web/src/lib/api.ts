@@ -47,6 +47,15 @@ export interface UpdateAccountPayload {
   encoding_aes_key?: string | null;
 }
 
+export interface AccessTokenStatus {
+  cached: boolean;
+  access_token: string | null;
+  expires_at: string | null;
+  updated_at: string | null;
+  seconds_remaining: number | null;
+  valid: boolean;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     headers: { "content-type": "application/json", ...(init?.headers || {}) },
@@ -91,6 +100,8 @@ export const api = {
         `/api/accounts/${id}/access_token/refresh`,
         { method: "POST" }
       ),
+    tokenStatus: (id: number) =>
+      request<AccessTokenStatus>(`/api/accounts/${id}/access_token/status`),
   },
 
   messages: {

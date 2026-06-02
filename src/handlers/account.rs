@@ -3,11 +3,11 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use sea_orm::{ActiveModelTrait, EntityTrait, ModelTrait, Set};
+use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, ModelTrait, QueryFilter, Set};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    entity::account,
+    entity::{access_token, account},
     error::{AppError, AppResult},
     AppState,
 };
@@ -130,4 +130,54 @@ pub async fn access_token_refresh(
         .ok_or(AppError::NotFound)?;
     let token = state.tokens.refresh(&acc).await?;
     Ok(Json(AccessTokenResponse { access_token: token }))
+}
+
+#[derive(Debug, Serialize)]
+pub struct AccessTokenStatus {
+    pub cached: bool,
+    pub access_token: Option<String>,
+    pub expires_at: Option<chrono::NaiveDateTime>,
+    pub updated_at: Option<chrono::NaiveDateTime>,
+    pub seconds_remaining: Option<i64>,
+    pub valid: bool,
+}
+
+pub async fn access_token_status(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> AppResult<Json<AccessTokenStatus>> {
+    account::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+
+    let row = access_token::Entity::find()
+        .filter(access_token::Column::AccountId.eq(id))
+        .one(&state.db)
+        .await?;
+
+    let status = match row {
+        None => AccessTokenStatus {
+            cached: false,
+            access_token: None,
+            expires_at: None,
+            updated_at: None,
+            seconds_remaining: None,
+            valid: false,
+        },
+        Some(r) => {
+            let now = chrono::Utc::now().naive_utc();
+            let remaining = (r.expires_at - now).num_seconds();
+            AccessTokenStatus {
+                cached: true,
+                access_token: Some(r.access_token),
+                expires_at: Some(r.expires_at),
+                updated_at: Some(r.updated_at),
+                seconds_remaining: Some(remaining),
+                valid: remaining > 0,
+            }
+        }
+    };
+
+    Ok(Json(status))
 }

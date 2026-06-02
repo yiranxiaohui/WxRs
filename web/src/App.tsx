@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { Layout } from "@/components/Layout";
 import { Dashboard } from "@/pages/Dashboard";
 import { Accounts } from "@/pages/Accounts";
+import { AccountDetail } from "@/pages/AccountDetail";
 import { Messages } from "@/pages/Messages";
 
 const queryClient = new QueryClient({
@@ -21,6 +22,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="accounts" element={<Accounts />} />
+            <Route path="accounts/:id" element={<AccountDetail />} />
             <Route path="messages" element={<Messages />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

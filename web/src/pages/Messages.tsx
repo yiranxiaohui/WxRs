@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDownToLine, ArrowUpFromLine, Filter } from "lucide-react";
 
@@ -18,10 +19,23 @@ import { formatDateTime } from "@/lib/utils";
 type Direction = "all" | "in" | "out";
 
 export function Messages() {
-  const [accountId, setAccountId] = useState<number | "all">("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialAccount = searchParams.get("account_id");
+  const [accountId, setAccountId] = useState<number | "all">(
+    initialAccount ? Number(initialAccount) : "all"
+  );
   const [direction, setDirection] = useState<Direction>("all");
   const [offset, setOffset] = useState(0);
   const limit = 20;
+
+  // Keep URL in sync when filter changes
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (accountId === "all") next.delete("account_id");
+    else next.set("account_id", String(accountId));
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountId]);
 
   const accountsQuery = useQuery({
     queryKey: ["accounts"],

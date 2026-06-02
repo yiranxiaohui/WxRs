@@ -29,6 +29,10 @@ pub fn router(state: AppState) -> Router {
             get(handlers::account::access_token),
         )
         .route(
+            "/accounts/:id/access_token/status",
+            get(handlers::account::access_token_status),
+        )
+        .route(
             "/accounts/:id/access_token/refresh",
             post(handlers::account::access_token_refresh),
         )

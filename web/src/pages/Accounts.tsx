@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, RefreshCw, Trash2, Eye, EyeOff, KeyRound, Copy } from "lucide-react";
 import { toast } from "sonner";
@@ -108,7 +109,14 @@ export function Accounts() {
             {data?.map((acc) => (
               <TableRow key={acc.id}>
                 <TableCell className="text-muted-foreground">{acc.id}</TableCell>
-                <TableCell className="font-medium">{acc.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Link
+                    to={`/accounts/${acc.id}`}
+                    className="hover:underline underline-offset-4"
+                  >
+                    {acc.name}
+                  </Link>
+                </TableCell>
                 <TableCell>
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
                     {acc.app_id}
