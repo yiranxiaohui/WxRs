@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { ModeBadge } from "@/components/ModeBadge";
 import {
   Card,
   CardContent,
@@ -150,7 +151,10 @@ export function AccountDetail() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{acc.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{acc.name}</h1>
+            <ModeBadge encodingAesKey={acc.encoding_aes_key} />
+          </div>
           <p className="text-sm text-muted-foreground">
             ID #{acc.id} · 创建于 {formatDateTime(acc.created_at)}
           </p>

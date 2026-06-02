@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { ModeBadge } from "@/components/ModeBadge";
 import {
   Dialog,
   DialogContent,
@@ -86,7 +86,7 @@ export function Accounts() {
               <TableHead>名称</TableHead>
               <TableHead>AppID</TableHead>
               <TableHead>Token</TableHead>
-              <TableHead>AES</TableHead>
+              <TableHead>模式</TableHead>
               <TableHead>创建时间</TableHead>
               <TableHead className="text-right">操作</TableHead>
             </TableRow>
@@ -132,11 +132,7 @@ export function Accounts() {
                   />
                 </TableCell>
                 <TableCell>
-                  {acc.encoding_aes_key ? (
-                    <Badge variant="secondary">已配置</Badge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">未配置</span>
-                  )}
+                  <ModeBadge encodingAesKey={acc.encoding_aes_key} />
                 </TableCell>
                 <TableCell className="text-muted-foreground text-xs">
                   {formatDateTime(acc.created_at)}
