@@ -4,7 +4,7 @@ services:
     container_name: wxrs
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3750:3000"
+      - "3750:3000"
     volumes:
       - wxrs_data:/app/data
     environment:
